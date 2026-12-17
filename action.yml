@@ -34,8 +34,25 @@ runs:
         # `___x_cmd_ghaction_init_x_cmd` function (lib/index.sh line 12).
         if [ ! -f "$HOME/.x-cmd.root/X" ]; then
             echo "Installing x-cmd (stream=$___X_CMD_GHACTION_X)..."
-            eval "$(curl -fsSL \
-                "https://raw.githubusercontent.com/x-cmd/get/main/$___X_CMD_GHACTION_X")"
+            if [ "$___X_CMD_GHACTION_X" = "x7" ]; then
+                # The x7 wrapper in x-cmd/get pins its git provider to
+                # Codeberg, and a numbered stream installs by cloning
+                # ~59 MB of source over the git protocol. Codeberg is
+                # unavailable often enough to fail whole installs — the
+                # clone returns 503/504 — and a transfer that dies
+                # mid-flight fails just as hard ("early EOF"), with no
+                # fallback.
+                #
+                # github.com/x-cmd/x7 is a byte-identical mirror (same
+                # commit SHAs), so resolve x7 there instead. The generic
+                # `xx` script takes the provider as an override, which
+                # lets us do that without touching x-cmd/get.
+                ___X_CMD_GET_GITPROVIDER="https://github.com/" \
+                    XX=x7 eval "$(curl -fsSL https://get.x-cmd.com/xx)"
+            else
+                eval "$(curl -fsSL \
+                    "https://raw.githubusercontent.com/x-cmd/get/main/$___X_CMD_GHACTION_X")"
+            fi
         else
             echo "x-cmd already installed at $HOME/.x-cmd.root, skipping"
         fi

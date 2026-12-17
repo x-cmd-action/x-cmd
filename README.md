@@ -49,6 +49,14 @@ The `outputs.root` is exposed for diagnostics or non-default install paths:
 | --- | --- | --- |
 | `stream` | `index.html` | Release stream. Options: `index.html` (stable) / `x7` (alpha) / `x6`, `x5`, `x4`, `x3`, `x2`, `x1` (experimental, x1 oldest, x6 newest) / `x0` (community development). Maps to the `___X_CMD_GHACTION_X` env var used inside x-cmd. |
 
+`x7` resolves from `github.com/x-cmd/x7` rather than Codeberg. The two are
+byte-identical mirrors — same commit SHAs — but Codeberg's git endpoint
+returns 503/504 often enough to fail an install outright, and a
+numbered stream installs by cloning ~59 MB over the git protocol, so a
+transfer that dies mid-flight fails just as hard. The GitHub mirror may
+lag Codeberg by up to ~12 hours; use `x-cmd/get`'s `x7` directly if you
+need an unsynced commit.
+
 ## Outputs
 
 | Output | Description |
